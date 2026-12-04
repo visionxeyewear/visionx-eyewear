@@ -1,4 +1,6 @@
-@import "tailwindcss";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
 :root {
   --bg-obsidian: #080808;
@@ -24,14 +26,12 @@ body {
   overflow-x: hidden;
 }
 
-/* Luxury Gold Gradient Text */
 .text-gold-gradient {
   background: linear-gradient(135deg, #F3E5AB 0%, #D4AF37 50%, #AA8220 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
-/* Luxury Gold Button Shimmer */
 .btn-gold {
   background: linear-gradient(135deg, #D4AF37 0%, #B89028 100%);
   color: #080808;
@@ -47,7 +47,6 @@ body {
   transform: translateY(-1px);
 }
 
-/* Glassmorphism Dark Card */
 .luxury-card {
   background: linear-gradient(145deg, #141414 0%, #0D0D0D 100%);
   border: 1px solid rgba(212, 175, 55, 0.18);
@@ -60,7 +59,6 @@ body {
   transform: translateY(-4px);
 }
 
-/* Custom Luxury Scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
 }
