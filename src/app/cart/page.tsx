@@ -44,7 +44,6 @@ export default function CartPage() {
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Items List */}
           <div className="lg:col-span-2 space-y-4">
             {cart.map((item) => {
               const unitPrice =
@@ -127,7 +126,6 @@ export default function CartPage() {
             })}
           </div>
 
-          {/* Order Summary Box */}
           <div className="luxury-card p-6 rounded-sm h-fit space-y-5">
             <h2 className="text-lg font-serif uppercase tracking-wider text-gold-gradient font-bold border-b border-[#D4AF37]/20 pb-3">
               Order Summary
@@ -165,4 +163,13 @@ export default function CartPage() {
 
             <Link
               href="/shop"
-              className="block w-full text-center py-2.5 text-xs uppercase tracking-widest
+              className="block w-full text-center py-2.5 text-xs uppercase tracking-widest border border-[#D4AF37]/30 text-neutral-300 hover:text-[#D4AF37] rounded-sm transition"
+            >
+              Continue Shopping
+            </Link>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
