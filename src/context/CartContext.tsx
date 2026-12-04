@@ -7,6 +7,7 @@ export interface Product {
   name: string;
   price: number;
   discount_price?: number | null;
+  image?: string | null;
   image_url: string;
   gallery_images?: string[] | null;
   category: string;
@@ -23,6 +24,7 @@ export interface CartItem {
   id?: string;
   name?: string;
   price?: number;
+  image?: string;
   image_url?: string;
   product: Product;
   quantity: number;
@@ -64,16 +66,20 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       const savedWishlist = localStorage.getItem("visionx_wishlist");
       if (savedCart) {
         const parsed = JSON.parse(savedCart);
-        // Normalize legacy cart items if any existed
         const normalized = Array.isArray(parsed)
           ? parsed.map((item: any) =>
               item.product
-                ? item
+                ? {
+                    ...item,
+                    image: item.image || item.image_url || item.product?.image_url || "",
+                    image_url: item.image_url || item.image || item.product?.image_url || "",
+                  }
                 : {
                     id: item.id,
                     name: item.name,
                     price: item.price,
-                    image_url: item.image_url,
+                    image: item.image || item.image_url || "",
+                    image_url: item.image_url || item.image || "",
                     product: item,
                     quantity: item.quantity || 1,
                   }
@@ -107,6 +113,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   const addToCart = (rawProduct: any, quantity = 1, openDrawer = true) => {
     const product: Product = rawProduct.product ? rawProduct.product : rawProduct;
+    const imgUrl = product.image_url || product.image || "";
+
     setCart((prev) => {
       const existing = prev.find((item) => item.product.id === product.id);
       if (existing) {
@@ -122,8 +130,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
           id: product.id,
           name: product.name,
           price: product.discount_price || product.price,
-          image_url: product.image_url,
-          product,
+          image: imgUrl,
+          image_url: imgUrl,
+          product: { ...product, image_url: imgUrl },
           quantity,
         },
       ];
