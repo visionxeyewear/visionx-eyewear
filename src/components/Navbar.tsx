@@ -1,10 +1,10 @@
 "use client";
 
-import { useStore } from "@/context/CartContext";
+import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { SITE_CONFIG } from "@/config/siteConfig";
-
+import { useStore } from "@/context/CartContext";
 
 export default function Navbar() {
   const router = useRouter();
