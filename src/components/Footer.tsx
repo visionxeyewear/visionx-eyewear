@@ -1,57 +1,181 @@
+"use client";
+
+import React, { useState } from "react";
 import Link from "next/link";
+import { SITE_CONFIG, getWhatsAppUrl } from "@/config/siteConfig";
 
 export default function Footer() {
+  const [email, setEmail] = useState("");
+  const [subscribed, setSubscribed] = useState(false);
+
+  const handleSubscribe = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email.trim()) return;
+    setSubscribed(true);
+    setEmail("");
+  };
+
   return (
-    <footer className="bg-gray-50 border-t border-gray-200 text-gray-700">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-10">
-          
-          {/* Brand Info */}
-          <div className="space-y-4">
-            <span className="text-xl font-bold tracking-tight text-gray-900">VisionX Eyewear</span>
-            <p className="text-sm text-gray-600 leading-relaxed">
-              Precision in Every Lens. Elevating your vision with sophisticated design, premium materials, and unmatched clarity.
+    <footer className="bg-[#060606] border-t border-[#D4AF37]/25 pt-16 pb-10 text-neutral-300">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 pb-12 border-b border-neutral-800/80">
+          {/* Brand & Newsletter */}
+          <div className="lg:col-span-1 space-y-4">
+            <Link href="/" className="inline-block">
+              <span className="text-2xl font-serif tracking-[0.22em] text-gold-gradient font-bold">
+                VISIONX
+              </span>
+              <span className="block text-[10px] tracking-[0.35em] uppercase text-neutral-400">
+                EYEWEAR
+              </span>
+            </Link>
+            <p className="text-xs text-neutral-400 leading-relaxed">
+              {SITE_CONFIG.description}
             </p>
+            <form onSubmit={handleSubscribe} className="pt-2 space-y-2">
+              <label className="block text-[11px] uppercase tracking-widest text-[#D4AF37]">
+                VIP Gold Newsletter
+              </label>
+              <div className="flex">
+                <input
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="Enter your email"
+                  className="flex-1 bg-[#141414] border border-[#D4AF37]/30 px-3 py-2 text-xs text-white focus:outline-none focus:border-[#D4AF37] rounded-l-sm"
+                />
+                <button
+                  type="submit"
+                  className="btn-gold px-4 py-2 text-xs rounded-r-sm cursor-pointer"
+                >
+                  Join
+                </button>
+              </div>
+              {subscribed && (
+                <p className="text-xs text-emerald-400">
+                  Welcome to the VisionX Gold Circle.
+                </p>
+              )}
+            </form>
           </div>
 
-          {/* Quick Links */}
+          {/* Collections */}
           <div>
-            <h3 className="text-sm font-semibold uppercase tracking-wider text-gray-900 mb-4">Quick Links</h3>
-            <ul className="space-y-3 text-sm">
-              <li><Link href="/" className="hover:text-black transition-colors">Home</Link></li>
-              <li><Link href="/category/frame-men" className="hover:text-black transition-colors">Frame Men</Link></li>
-              <li><Link href="/category/frame-women" className="hover:text-black transition-colors">Frame Women</Link></li>
-              <li><Link href="/category/sunglasses-men" className="hover:text-black transition-colors">Sunglasses Men</Link></li>
-              <li><Link href="/category/sunglasses-women" className="hover:text-black transition-colors">Sunglasses Women</Link></li>
+            <h3 className="text-xs font-semibold uppercase tracking-[0.2em] text-[#D4AF37] mb-4">
+              Collections
+            </h3>
+            <ul className="space-y-2.5 text-xs">
+              <li>
+                <Link href="/shop" className="hover:text-[#D4AF37] transition">
+                  Shop All Eyewear
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/shop?category=Frame+Men"
+                  className="hover:text-[#D4AF37] transition"
+                >
+                  Frame Men
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/shop?category=Frame+Women"
+                  className="hover:text-[#D4AF37] transition"
+                >
+                  Frame Women
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/shop?category=Sunglasses+Men"
+                  className="hover:text-[#D4AF37] transition"
+                >
+                  Sunglasses Men
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/shop?category=Sunglasses+Women"
+                  className="hover:text-[#D4AF37] transition"
+                >
+                  Sunglasses Women
+                </Link>
+              </li>
             </ul>
           </div>
 
-          {/* Customer Service */}
+          {/* Client Care */}
           <div>
-            <h3 className="text-sm font-semibold uppercase tracking-wider text-gray-900 mb-4">Customer Care</h3>
-            <ul className="space-y-3 text-sm">
-              <li><Link href="/about" className="hover:text-black transition-colors">About Us</Link></li>
-              <li><Link href="/contact" className="hover:text-black transition-colors">Contact</Link></li>
-              <li><Link href="/shipping-returns" className="hover:text-black transition-colors">Shipping & Returns</Link></li>
-              <li><Link href="/privacy-policy" className="hover:text-black transition-colors">Privacy Policy</Link></li>
-              <li><Link href="/terms" className="hover:text-black transition-colors">Terms & Conditions</Link></li>
+            <h3 className="text-xs font-semibold uppercase tracking-[0.2em] text-[#D4AF37] mb-4">
+              Client Services
+            </h3>
+            <ul className="space-y-2.5 text-xs">
+              <li>
+                <Link href="/wishlist" className="hover:text-[#D4AF37] transition">
+                  My Wishlist
+                </Link>
+              </li>
+              <li>
+                <Link href="/checkout" className="hover:text-[#D4AF37] transition">
+                  Checkout &amp; Orders
+                </Link>
+              </li>
+              <li>
+                <Link href="/contact" className="hover:text-[#D4AF37] transition">
+                  Boutique &amp; Map
+                </Link>
+              </li>
+              <li>
+                <a
+                  href={getWhatsAppUrl(`Hello ${SITE_CONFIG.brandName}, I have a query.`)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-[#D4AF37] transition"
+                >
+                  WhatsApp Support
+                </a>
+              </li>
+              <li>
+                <Link href="/admin" className="hover:text-[#D4AF37] transition">
+                  Admin Panel
+                </Link>
+              </li>
             </ul>
           </div>
 
-          {/* Social / Newsletter */}
-          <div>
-            <h3 className="text-sm font-semibold uppercase tracking-wider text-gray-900 mb-4">Stay Connected</h3>
-            <p className="text-sm text-gray-600 mb-4">Follow our journey on social media for new collection drops.</p>
-            <div className="flex space-x-4">
-              <a href="https://instagram.com" target="_blank" rel="noreferrer" className="text-sm font-medium hover:text-black">Instagram</a>
-              <a href="https://facebook.com" target="_blank" rel="noreferrer" className="text-sm font-medium hover:text-black">Facebook</a>
-              <a href="https://twitter.com" target="_blank" rel="noreferrer" className="text-sm font-medium hover:text-black">Twitter</a>
+          {/* Boutique & Social */}
+          <div className="space-y-3 text-xs">
+            <h3 className="text-xs font-semibold uppercase tracking-[0.2em] text-[#D4AF37] mb-4">
+              Flagship Boutique
+            </h3>
+            <p className="text-neutral-400 leading-relaxed">
+              {SITE_CONFIG.shopAddress}
+            </p>
+            <p className="text-neutral-300">{SITE_CONFIG.contactPhone}</p>
+            <p className="text-neutral-300">{SITE_CONFIG.contactEmail}</p>
+            <div className="pt-2 flex items-center gap-4">
+              <a
+                href={SITE_CONFIG.instagramUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[#D4AF37] hover:underline uppercase tracking-wider text-[11px]"
+              >
+                Instagram ({SITE_CONFIG.instagramHandle})
+              </a>
             </div>
           </div>
         </div>
 
-        <div className="mt-12 pt-8 border-t border-gray-200 text-center text-xs text-gray-500">
-          &copy; {new Date().getFullYear()} VisionX Eyewear. All rights reserved.
+        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-neutral-500">
+          <p>
+            &copy; {new Date().getFullYear()} {SITE_CONFIG.brandName}. All rights
+            reserved.
+          </p>
+          <p className="tracking-widest uppercase text-[#D4AF37]/70">
+            Crafted in Luxury Black &amp; Gold
+          </p>
         </div>
       </div>
     </footer>
