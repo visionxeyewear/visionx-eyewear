@@ -20,30 +20,37 @@ export interface Product {
 }
 
 export interface CartItem {
+  id?: string;
+  name?: string;
+  price?: number;
+  image_url?: string;
   product: Product;
   quantity: number;
 }
 
 interface StoreContextType {
   cart: CartItem[];
+  cartItems: CartItem[];
   wishlist: Product[];
   isCartOpen: boolean;
   searchQuery: string;
   setIsCartOpen: (open: boolean) => void;
   setSearchQuery: (q: string) => void;
-  addToCart: (product: Product, quantity?: number, openDrawer?: boolean) => void;
+  addToCart: (product: any, quantity?: number, openDrawer?: boolean) => void;
   removeFromCart: (productId: string) => void;
   updateQuantity: (productId: string, quantity: number) => void;
   clearCart: () => void;
   toggleWishlist: (product: Product) => void;
   isInWishlist: (productId: string) => boolean;
   cartCount: number;
+  totalItems: number;
   subtotal: number;
+  totalPrice: number;
 }
 
 const StoreContext = createContext<StoreContextType | undefined>(undefined);
 
-export function StoreProvider({ children }: { children: React.ReactNode }) {
+export function CartProvider({ children }: { children: React.ReactNode }) {
   const [cart, setCart] = useState<CartItem[]>([]);
   const [wishlist, setWishlist] = useState<Product[]>([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
@@ -55,7 +62,25 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     try {
       const savedCart = localStorage.getItem("visionx_cart");
       const savedWishlist = localStorage.getItem("visionx_wishlist");
-      if (savedCart) setCart(JSON.parse(savedCart));
+      if (savedCart) {
+        const parsed = JSON.parse(savedCart);
+        // Normalize legacy cart items if any existed
+        const normalized = Array.isArray(parsed)
+          ? parsed.map((item: any) =>
+              item.product
+                ? item
+                : {
+                    id: item.id,
+                    name: item.name,
+                    price: item.price,
+                    image_url: item.image_url,
+                    product: item,
+                    quantity: item.quantity || 1,
+                  }
+            )
+          : [];
+        setCart(normalized);
+      }
       if (savedWishlist) setWishlist(JSON.parse(savedWishlist));
     } catch (e) {
       console.error("Error loading store state:", e);
@@ -80,7 +105,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     }
   }, [wishlist, mounted]);
 
-  const addToCart = (product: Product, quantity = 1, openDrawer = true) => {
+  const addToCart = (rawProduct: any, quantity = 1, openDrawer = true) => {
+    const product: Product = rawProduct.product ? rawProduct.product : rawProduct;
     setCart((prev) => {
       const existing = prev.find((item) => item.product.id === product.id);
       if (existing) {
@@ -90,7 +116,17 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
             : item
         );
       }
-      return [...prev, { product, quantity }];
+      return [
+        ...prev,
+        {
+          id: product.id,
+          name: product.name,
+          price: product.discount_price || product.price,
+          image_url: product.image_url,
+          product,
+          quantity,
+        },
+      ];
     });
     if (openDrawer) setIsCartOpen(true);
   };
@@ -138,6 +174,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     <StoreContext.Provider
       value={{
         cart,
+        cartItems: cart,
         wishlist,
         isCartOpen,
         searchQuery,
@@ -150,7 +187,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         toggleWishlist,
         isInWishlist,
         cartCount,
+        totalItems: cartCount,
         subtotal,
+        totalPrice: subtotal,
       }}
     >
       {children}
@@ -158,8 +197,12 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   );
 }
 
+export const StoreProvider = CartProvider;
+
 export function useStore() {
   const ctx = useContext(StoreContext);
-  if (!ctx) throw new Error("useStore must be used inside StoreProvider");
+  if (!ctx) throw new Error("useStore must be used inside CartProvider");
   return ctx;
 }
+
+export const useCart = useStore;
