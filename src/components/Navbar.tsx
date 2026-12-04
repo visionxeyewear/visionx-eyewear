@@ -1,113 +1,197 @@
 "use client";
-import { useState } from "react";
+
+import React, { useState } from "react";
 import Link from "next/link";
-import { useCart } from "@/context/CartContext";
+import { useRouter } from "next/navigation";
+import { SITE_CONFIG } from "@/config/siteConfig";
+import { useStore } from "@/context/StoreContext";
 
 export default function Navbar() {
-  const [isOpen, setIsOpen] = useState(false);
-  const { cartCount } = useCart();
+  const router = useRouter();
+  const { cartCount, wishlist, setIsCartOpen, searchQuery, setSearchQuery } =
+    useStore();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const handleSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    router.push(`/shop?search=${encodeURIComponent(searchQuery.trim())}`);
+    setMobileMenuOpen(false);
+  };
 
   return (
-    <nav className="border-b bg-white sticky top-0 z-50 shadow-sm">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex justify-between items-center">
-        
-        {/* Logo Image - Corrected to logo.jpeg */}
-        <Link href="/" className="flex items-center">
-          <img 
-            src="/images/logo.jpeg" 
-            alt="VisionX Logo" 
-            className="h-9 w-auto object-contain" 
-          />
-        </Link>
+    <header className="sticky top-0 z-40 bg-[#080808]/95 backdrop-blur-md border-b border-[#D4AF37]/20">
+      {/* Top Announcement Bar */}
+      <div className="bg-[#121212] border-b border-[#D4AF37]/15 py-1.5 px-4 text-center text-[11px] tracking-[0.2em] uppercase text-[#D4AF37]">
+        {SITE_CONFIG.tagline} &bull; Complimentary Luxury Case &amp; Insured Delivery
+      </div>
 
-        {/* Desktop Menu Options */}
-        <div className="hidden lg:flex items-center space-x-6 text-sm font-medium text-gray-700">
-          <Link href="/" className="hover:text-black transition-colors">
-            Home
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between h-20">
+          {/* Brand Logo */}
+          <Link href="/" className="flex flex-col">
+            <span className="text-2xl font-serif tracking-[0.22em] text-gold-gradient font-bold">
+              VISIONX
+            </span>
+            <span className="text-[10px] tracking-[0.35em] uppercase text-neutral-400 -mt-1">
+              EYEWEAR
+            </span>
           </Link>
-          <Link href="/category/frame-men" className="hover:text-black transition-colors">
-            Frame Men
-          </Link>
-          <Link href="/category/frame-women" className="hover:text-black transition-colors">
-            Frame Women
-          </Link>
-          <Link href="/category/sunglasses-men" className="hover:text-black transition-colors">
-            Sunglasses Men
-          </Link>
-          <Link href="/category/sunglasses-women" className="hover:text-black transition-colors">
-            Sunglasses Women
-          </Link>
-        </div>
 
-        {/* Right Side: Cart Icon & Mobile Menu Toggle */}
-        <div className="flex items-center space-x-4">
-          <Link href="/cart" className="relative flex items-center text-gray-700 hover:text-black">
-            <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
-            </svg>
-            {cartCount > 0 && (
-              <span className="absolute -top-2 -right-2 bg-black text-white text-xs w-5 h-5 flex items-center justify-center rounded-full font-bold">
+          {/* Desktop Navigation */}
+          <nav className="hidden lg:flex items-center gap-7 text-xs uppercase tracking-[0.16em] text-neutral-200">
+            <Link href="/shop" className="hover:text-[#D4AF37] transition">
+              All Eyewear
+            </Link>
+            <Link
+              href="/shop?category=Frame+Men"
+              className="hover:text-[#D4AF37] transition"
+            >
+              Frame Men
+            </Link>
+            <Link
+              href="/shop?category=Frame+Women"
+              className="hover:text-[#D4AF37] transition"
+            >
+              Frame Women
+            </Link>
+            <Link
+              href="/shop?category=Sunglasses+Men"
+              className="hover:text-[#D4AF37] transition"
+            >
+              Sunglasses Men
+            </Link>
+            <Link
+              href="/shop?category=Sunglasses+Women"
+              className="hover:text-[#D4AF37] transition"
+            >
+              Sunglasses Women
+            </Link>
+            <Link href="/contact" className="hover:text-[#D4AF37] transition">
+              Contact
+            </Link>
+          </nav>
+
+          {/* Right Actions: Search, Wishlist, Admin, Cart */}
+          <div className="flex items-center gap-3 sm:gap-4">
+            <form
+              onSubmit={handleSearchSubmit}
+              className="hidden md:flex items-center bg-[#141414] border border-[#D4AF37]/25 rounded-full px-3 py-1.5 focus-within:border-[#D4AF37]"
+            >
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search frames..."
+                className="bg-transparent text-xs text-white placeholder-neutral-500 focus:outline-none w-32 xl:w-40"
+              />
+              <button
+                type="submit"
+                aria-label="Search"
+                className="text-[#D4AF37] text-xs hover:text-[#F3E5AB] ml-1"
+              >
+                🔍
+              </button>
+            </form>
+
+            <Link
+              href="/wishlist"
+              className="relative p-2 text-neutral-200 hover:text-[#D4AF37] transition"
+              title="Wishlist"
+            >
+              <span className="text-lg">♡</span>
+              {wishlist.length > 0 && (
+                <span className="absolute -top-0.5 -right-0.5 bg-[#D4AF37] text-black text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
+                  {wishlist.length}
+                </span>
+              )}
+            </Link>
+
+            <Link
+              href="/admin"
+              className="hidden sm:inline-block text-[11px] uppercase tracking-widest px-3 py-1.5 border border-[#D4AF37]/40 text-[#D4AF37] hover:bg-[#D4AF37] hover:text-black transition rounded-sm"
+            >
+              Admin
+            </Link>
+
+            <button
+              onClick={() => setIsCartOpen(true)}
+              className="relative flex items-center gap-2 px-3.5 py-2 bg-[#161616] border border-[#D4AF37]/40 hover:border-[#D4AF37] text-white text-xs uppercase tracking-wider rounded-sm transition cursor-pointer"
+            >
+              <span>Bag</span>
+              <span className="bg-[#D4AF37] text-black font-bold text-[11px] px-1.5 py-0.5 rounded-full">
                 {cartCount}
               </span>
-            )}
-          </Link>
+            </button>
 
-          {/* Mobile Hamburger Menu Button */}
-          <button 
-            onClick={() => setIsOpen(!isOpen)} 
-            className="lg:hidden text-gray-700 focus:outline-none"
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              {isOpen ? (
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
-              ) : (
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 12h16M4 18h16" />
-              )}
-            </svg>
-          </button>
+            {/* Mobile Hamburger */}
+            <button
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              className="lg:hidden p-2 text-[#D4AF37] text-xl"
+              aria-label="Toggle Menu"
+            >
+              {mobileMenuOpen ? "✕" : "☰"}
+            </button>
+          </div>
         </div>
       </div>
 
       {/* Mobile Dropdown Menu */}
-      {isOpen && (
-        <div className="lg:hidden bg-white border-b px-4 pt-2 pb-4 space-y-3">
-          <Link 
-            href="/" 
-            onClick={() => setIsOpen(false)}
-            className="block text-gray-700 font-medium hover:text-black"
-          >
-            Home
-          </Link>
-          <Link 
-            href="/category/frame-men" 
-            onClick={() => setIsOpen(false)}
-            className="block text-gray-700 font-medium hover:text-black"
-          >
-            Frame Men
-          </Link>
-          <Link 
-            href="/category/frame-women" 
-            onClick={() => setIsOpen(false)}
-            className="block text-gray-700 font-medium hover:text-black"
-          >
-            Frame Women
-          </Link>
-          <Link 
-            href="/category/sunglasses-men" 
-            onClick={() => setIsOpen(false)}
-            className="block text-gray-700 font-medium hover:text-black"
-          >
-            Sunglasses Men
-          </Link>
-          <Link 
-            href="/category/sunglasses-women" 
-            onClick={() => setIsOpen(false)}
-            className="block text-gray-700 font-medium hover:text-black"
-          >
-            Sunglasses Women
-          </Link>
+      {mobileMenuOpen && (
+        <div className="lg:hidden bg-[#0E0E0E] border-t border-[#D4AF37]/20 px-4 py-5 space-y-4">
+          <form onSubmit={handleSearchSubmit} className="flex gap-2">
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search luxury eyewear..."
+              className="flex-1 bg-[#181818] border border-[#D4AF37]/30 px-3 py-2 text-sm text-white rounded-sm focus:outline-none focus:border-[#D4AF37]"
+            />
+            <button type="submit" className="btn-gold px-4 py-2 text-xs rounded-sm">
+              Go
+            </button>
+          </form>
+
+          <div className="flex flex-col space-y-3 text-sm uppercase tracking-widest text-neutral-200">
+            <Link href="/shop" onClick={() => setMobileMenuOpen(false)}>
+              All Eyewear
+            </Link>
+            <Link
+              href="/shop?category=Frame+Men"
+              onClick={() => setMobileMenuOpen(false)}
+            >
+              Frame Men
+            </Link>
+            <Link
+              href="/shop?category=Frame+Women"
+              onClick={() => setMobileMenuOpen(false)}
+            >
+              Frame Women
+            </Link>
+            <Link
+              href="/shop?category=Sunglasses+Men"
+              onClick={() => setMobileMenuOpen(false)}
+            >
+              Sunglasses Men
+            </Link>
+            <Link
+              href="/shop?category=Sunglasses+Women"
+              onClick={() => setMobileMenuOpen(false)}
+            >
+              Sunglasses Women
+            </Link>
+            <Link href="/contact" onClick={() => setMobileMenuOpen(false)}>
+              Contact &amp; Store
+            </Link>
+            <Link
+              href="/admin"
+              onClick={() => setMobileMenuOpen(false)}
+              className="text-[#D4AF37]"
+            >
+              Admin Dashboard
+            </Link>
+          </div>
         </div>
       )}
-    </nav>
+    </header>
   );
 }
