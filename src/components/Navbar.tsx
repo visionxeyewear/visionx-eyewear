@@ -4,7 +4,7 @@ import { useStore } from "@/context/CartContext";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { SITE_CONFIG } from "@/config/siteConfig";
-import { useStore } from "@/context/StoreContext";
+
 
 export default function Navbar() {
   const router = useRouter();
